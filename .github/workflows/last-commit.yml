@@ -128,9 +128,13 @@ jobs:
 
                   if latest is None or date > latest:
                       latest = date
+                      latest_url = f"https://github.com/{full_name}/commit/{commits[0]['sha']}"
 
           if latest is None:
               raise SystemExit("No personal commits found.")
+
+          with open("/tmp/latest-public-url", "w") as file:
+              file.write(latest_url)
 
           latest = latest.astimezone(
               ZoneInfo("Europe/Helsinki")
@@ -200,4 +204,31 @@ jobs:
             git push origin HEAD:refs/heads/last-commit-badge
           else
             echo "Date unchanged. Nothing to update."
+          fi
+
+      - name: Link profile badge to the latest public commit
+        run: |
+          git fetch origin main
+          git switch -C main FETCH_HEAD
+          python3 <<'PY'
+          import re
+          from pathlib import Path
+
+          target = Path("/tmp/latest-public-url").read_text().strip()
+          if not re.fullmatch(r"https://github\.com/vilchu/[\w.-]+/commit/[0-9a-f]{40}", target, re.I):
+              raise SystemExit("Unexpected commit URL")
+
+          readme = Path("README.md")
+          image = "https://raw.githubusercontent.com/vilchu/vilchu/last-commit-badge/last-commit.svg"
+          pattern = r'(<a\s+href=")[^"]*("\s*>\s*<img\s+src="' + re.escape(image) + r'")'
+          updated, count = re.subn(pattern, lambda m: m[1] + target + m[2], readme.read_text())
+          if count != 1:
+              raise SystemExit("Expected one profile badge link")
+          readme.write_text(updated)
+          print(target)
+          PY
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Link profile badge to latest public commit"
+            git push origin HEAD:refs/heads/main
           fi
