@@ -1,6 +1,9 @@
 name: Update Profile Last Commit
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/last-commit.yml']
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
@@ -22,7 +25,7 @@ jobs:
 
       - name: Find latest personal commit
         env:
-          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           USERNAME: vilchu
         run: |
           python3 <<'PY'
@@ -35,10 +38,10 @@ jobs:
           from zoneinfo import ZoneInfo
 
           username = os.environ["USERNAME"]
-          token = os.environ["PROFILE_TOKEN"]
+          token = os.environ["GH_TOKEN"]
 
           if not token:
-              raise SystemExit("PROFILE_TOKEN is missing.")
+              raise SystemExit("GH_TOKEN is missing.")
 
           def api(path):
               request = urllib.request.Request(
@@ -83,10 +86,12 @@ jobs:
           latest = None
 
           repositories = paginate(
-              "/user/repos?affiliation=owner&visibility=all"
+              f"/users/{username}/repos?type=owner"
           )
 
           for repo in repositories:
+              if repo.get("private") is not False or repo.get("visibility", "public") != "public":
+                  continue
               if repo["owner"]["login"].lower() != username.lower():
                   continue
 
