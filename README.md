@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/vilchu?tab=repositories">
-    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvilchu%2Fvilchu%2Flast-commit-badge%2Flast-commit.json" alt="Last commit">
+    <img src="https://raw.githubusercontent.com/vilchu/vilchu/last-commit-badge/last-commit.svg" alt="Last commit">
   </a>
 </p>
 
