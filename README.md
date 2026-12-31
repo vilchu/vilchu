@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/vilchu/vilchu.github.io/commit/0dfaaaab5840cd49b680d1d5ec06dd986dea2065">
+  <a href="https://github.com/vilchu/smallerFixes/commit/a325298c8d9360b4ab10c3038c38cd206770e673">
     <img src="https://raw.githubusercontent.com/vilchu/vilchu/last-commit-badge/last-commit.svg" alt="Last commit">
   </a>
 </p>
